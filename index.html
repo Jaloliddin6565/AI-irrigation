@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Irrigatsiya Tizimi | Aqlli Sug'orish</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            color: white;
+            line-height: 1.6;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 70%);
+            top: -200px;
+            right: -200px;
+            animation: float 12s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-30px, -30px) scale(1.1); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            max-width: 1100px;
+        }
+
+        .logo-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 25px;
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(20px);
+            padding: 30px 60px;
+            border-radius: 30px;
+            border: 2px solid rgba(255,255,255,0.1);
+            margin-bottom: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .logo-icon {
+            font-size: 5rem;
+            filter: drop-shadow(0 0 20px rgba(59,130,246,0.5));
+        }
+
+        .logo-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h1 {
+            font-size: 5rem;
+            font-weight: 900;
+            margin-bottom: 30px;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #ffffff, #93c5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.8rem;
+            margin-bottom: 50px;
+            opacity: 0.9;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin: 60px 0;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(15px);
+            padding: 40px 30px;
+            border-radius: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.12);
+        }
+
+        .stat-number {
+            font-size: 4rem;
+            font-weight: 900;
+            color: #3b82f6;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            color: white;
+            padding: 25px 70px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 60px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 15px 50px rgba(59,130,246,0.4);
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 60px rgba(59,130,246,0.6);
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Map Section */
+        .map-section {
+            min-height: 100vh;
+            padding: 100px 20px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-desc {
+            text-align: center;
+            font-size: 1.3rem;
+            opacity: 0.8;
+            margin-bottom: 60px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .map-wrapper {
+            background: white;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+            margin-bottom: 40px;
+        }
+
+        #map {
+            width: 100%;
+            height: 650px;
+        }
+
+        .controls-panel {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(30px);
+            padding: 40px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .info-item {
+            background: rgba(255,255,255,0.08);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .info-label {
+            font-size: 0.95rem;
+            opacity: 0.7;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #3b82f6;
+        }
+
+        .instructions {
+            background: rgba(59,130,246,0.1);
+            border: 2px dashed rgba(59,130,246,0.3);
+            padding: 25px;
+            border-radius: 20px;
+            margin: 30px 0;
+        }
+
+        .instructions-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #3b82f6;
+        }
+
+        .instructions-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .instructions-list li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .instructions-list li::before {
+            content: "➤";
+            position: absolute;
+            left: 0;
+            color: #3b82f6;
+        }
+
+        .error-box {
+            background: rgba(239,68,68,0.15);
+            border: 2px solid #ef4444;
+            color: #fca5a5;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 25px 0;
+            display: none;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15,23,42,0.95);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-center: center;
+            z-index: 1000;
+        }
+
+        .loading-content {
+            text-align: center;
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 6px solid rgba(59,130,246,0.2);
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 30px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Results Section */
+        .results-section {
+            padding: 100px 20px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            display: none;
+        }
+
+        .water-hero {
+            background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+            padding: 70px 60px;
+            border-radius: 35px;
+            text-align: center;
+            margin-bottom: 50px;
+            box-shadow: 0 30px 80px rgba(14,165,233,0.4);
+        }
+
+        .water-hero h2 {
+            font-size: 3rem;
+            margin-bottom: 40px;
+            font-weight: 900;
+        }
+
+        .savings-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 35px;
+        }
+
+        .savings-item {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: 35px;
+            border-radius: 25px;
+        }
+
+        .savings-number {
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .savings-label {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+
+        .recommendation-box {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(59,130,246,0.3);
+            padding: 50px;
+            border-radius: 30px;
+            margin-bottom: 40px;
+        }
+
+        .rec-header {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .rec-icon {
+            font-size: 4rem;
+        }
+
+        .rec-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+        }
+
+        .rec-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .badge-ok { background: rgba(34,197,94,0.2); color: #86efac; }
+        .badge-warn { background: rgba(251,146,60,0.2); color: #fdba74; }
+        .badge-crit { background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+        .rec-content {
+            font-size: 1.2rem;
+            line-height: 1.8;
+        }
+
+        .rec-content p {
+            margin: 15px 0;
+        }
+
+        .chart-section {
+            background: rgba(255,255,255,0.05);
+            padding: 50px;
+            border-radius: 30px;
+            margin-bottom: 40px;
+        }
+
+        .chart-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            color: #3b82f6;
+        }
+
+        .satellite-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .satellite-grid-large {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            margin-top: 30px;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        @media (max-width: 1200px) {
+            .satellite-grid-large {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .satellite-item {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(59,130,246,0.2);
+            border-radius: 20px;
+            padding: 25px;
+            transition: all 0.3s;
+        }
+
+        .satellite-item:hover {
+            border-color: #3b82f6;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(59,130,246,0.3);
+        }
+
+        .satellite-image {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .satellite-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .satellite-image.loading {
+            background: linear-gradient(135deg, #1e293b, #334155, #1e293b);
+            background-size: 200% 200%;
+            animation: gradientShift 2s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .satellite-placeholder {
+            font-size: 3rem;
+            opacity: 0.3;
+        }
+
+        .satellite-label {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #3b82f6;
+            margin-bottom: 8px;
+        }
+
+        .satellite-desc {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            line-height: 1.5;
+        }
+
+        .satellite-value {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #22d3ee;
+            margin: 8px 0;
+        }
+
+        .indices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .index-box {
+            background: rgba(255,255,255,0.08);
+            padding: 30px 20px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .index-value {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: #3b82f6;
+            margin-bottom: 10px;
+        }
+
+        .index-name {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            opacity: 0.7;
+            letter-spacing: 1px;
+        }
+
+        .secondary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .info-panel {
+            background: rgba(255,255,255,0.05);
+            padding: 40px;
+            border-radius: 25px;
+            border-left: 5px solid;
+        }
+
+        .info-panel.crop { border-left-color: #22c55e; }
+        .info-panel.disease { border-left-color: #f59e0b; }
+        .info-panel.soil { border-left-color: #8b5cf6; }
+        .info-panel.yield { border-left-color: #ec4899; }
+
+        .panel-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .panel-content p {
+            margin: 12px 0;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 3rem; }
+            .stats-grid, .savings-grid, .secondary-grid { grid-template-columns: 1fr; }
+            .btn-primary { padding: 20px 50px; font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="logo-box">
+                <div class="logo-icon">💧</div>
+                <div class="logo-title">AI-Irrigatsiya</div>
+            </div>
+
+            <h1>Aqlli Sug'orish Tizimi</h1>
+
+            <p class="subtitle">
+                Sun'iy yo'ldosh ma'lumotlari va sun'iy intellekt yordamida<br>
+                suvni 30-40% tejang, hosildorlikni 25% ga oshiring
+            </p>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">40%</div>
+                    <div class="stat-label">💧 Suv Tejash</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">25%</div>
+                    <div class="stat-label">📈 Hosil Oshishi</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">92%</div>
+                    <div class="stat-label">🎯 AI Aniqligi</div>
+                </div>
+            </div>
+
+            <button class="btn-primary" onclick="document.getElementById('map-section').scrollIntoView({behavior:'smooth'})">
+                🗺️ Dalangizni Belgilang
+            </button>
+        </div>
+    </section>
+
+    <!-- Map Section -->
+    <section class="map-section" id="map-section">
+        <div class="container">
+            <h2 class="section-title">🗺️ Dala Chegarasini Belgilang</h2>
+            <p class="section-desc">
+                Xaritada dalangizni toping, polygon tool bilan chegarasini chizing va AI tahlilni boshlang
+            </p>
+
+            <div class="map-wrapper">
+                <div id="map"></div>
+            </div>
+
+            <div class="controls-panel">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">📍 Sizning Joylashuvingiz</div>
+                        <div class="info-value" id="user-location">Aniqlanmoqda...</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">📐 Dala Maydoni</div>
+                        <div class="info-value" id="field-area">0 ha</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">🎯 Chegaralar</div>
+                        <div class="info-value" id="points-count">0 nuqta</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">📍 Dala Markazi</div>
+                        <div class="info-value" id="field-center">-</div>
+                    </div>
+                </div>
+
+                <div style="margin: 30px 0;">
+                    <label style="display:block; font-size:1.2rem; font-weight:700; color:#3b82f6; margin-bottom:15px;">
+                        📅 Tahlil Sanasi
+                    </label>
+                    <input type="date" id="analysis-date-input" style="width:100%; padding:15px; font-size:1.1rem; border:2px solid rgba(59,130,246,0.3); border-radius:12px; background:rgba(255,255,255,0.05); color:white;">
+                </div>
+
+                <div class="instructions">
+                    <div class="instructions-title">📖 Qanday Foydalanish? (4 QADAM)</div>
+                    <ul class="instructions-list">
+                        <li><strong>QADAM 1:</strong> Xaritada dalangizni toping (scroll va zoom)</li>
+                        <li><strong>QADAM 2:</strong> Yuqori panelda <strong>POLYGON</strong> iconni bosing (🔷)</li>
+                        <li><strong>QADAM 3:</strong> Dala BURCHAKLARIDA ketma-ket bosing (4-10 nuqta)</li>
+                        <li><strong>QADAM 4:</strong> Oxirida BIRINCHI nuqtaga bosing (yopish)</li>
+                        <li><strong>TAYYOR:</strong> Maydon avtomatik hisoblanadi, "AI Tahlilni Boshlash" tugmani bosing!</li>
+                    </ul>
+                    <div style="margin-top:15px; padding:15px; background:rgba(59,130,246,0.1); border-radius:10px;">
+                        <strong>💡 Maslahat:</strong> Agar xato qilsangiz, polygonni drag qilib o'zgartirishingiz mumkin!
+                    </div>
+                </div>
+
+                <div id="error-box" class="error-box"></div>
+
+                <button class="btn-primary" style="width:100%; margin-top:20px;" id="analyze-btn" onclick="startAnalysis()" disabled>
+                    🚀 AI Tahlilni Boshlash
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h2 style="font-size:2rem; margin-bottom:15px;">🛰️ AI Tahlil Qilinyapti...</h2>
+            <p style="font-size:1.2rem; opacity:0.8;">Sentinel-2 ma'lumotlari tahlil qilinmoqda</p>
+            <p style="font-size:1rem; opacity:0.6; margin-top:10px;">Bu bir necha soniya davom etadi</p>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <section class="results-section" id="results-section">
+        <div class="container">
+            <!-- Water Savings Hero -->
+            <div class="water-hero">
+                <h2>💧 Sug'orish Tahlili</h2>
+                <div class="savings-grid">
+                    <div class="savings-item">
+                        <div class="savings-number" id="water-liters">-</div>
+                        <div class="savings-label">Litr Suv Kerak</div>
+                    </div>
+                    <div class="savings-item">
+                        <div class="savings-number" id="cost-total">-</div>
+                        <div class="savings-label">Keyingi Sug'orish</div>
+                    </div>
+                    <div class="savings-item">
+                        <div class="savings-number" id="next-irrigation">-</div>
+                        <div class="savings-label">Suv Miqdori</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Recommendation -->
+            <div id="irrigation-recommendation" class="recommendation-box"></div>
+
+            <!-- Charts -->
+            <div class="chart-section">
+                <h3 class="chart-title">📊 Spektral Indekslar</h3>
+                <div id="indices-display" class="indices-grid"></div>
+            </div>
+
+            <div class="chart-section">
+                <h3 class="chart-title">🛰️ Sentinel-2 Satellite Rasmlari</h3>
+                <p style="text-align:center; opacity:0.8; margin-bottom:10px; font-size:1.1rem;">
+                    <strong>📅 Tahlil sanasi:</strong> <span id="satellite-date" style="color:#3b82f6;">-</span>
+                </p>
+                <p id="actual-image-date" style="text-align:center; color:#22c55e; font-size:1.2rem; font-weight:700; margin-bottom:30px;">
+                    🛰️ <strong>Rasm sanasi:</strong> <span id="image-acquisition-date">Ma'lumot yuklanmoqda...</span>
+                </p>
+                <div id="satellite-images" class="satellite-grid-large"></div>
+            </div>
+
+            <!-- Secondary Info -->
+            <div id="secondary-info" class="secondary-grid"></div>
+        </div>
+    </section>
+
+    <script>
+        // Global variables
+        let map, drawingManager, currentPolygon;
+        let userLocation = null;
+        let fieldData = null;
+
+        // Initialize map
+        function initMap() {
+            // Try to get user location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        document.getElementById('user-location').textContent = 
+                            `${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)}`;
+                        createMap(userLocation);
+                    },
+                    () => {
+                        // Default to Uzbekistan center
+                        userLocation = { lat: 41.3775, lng: 64.5853 };
+                        document.getElementById('user-location').textContent = 'O\'zbekiston (default)';
+                        createMap(userLocation);
+                    }
+                );
+            } else {
+                userLocation = { lat: 41.3775, lng: 64.5853 };
+                createMap(userLocation);
+            }
+        }
+
+        function createMap(center) {
+            // Create map
+            map = new google.maps.Map(document.getElementById('map'), {
+                center: center,
+                zoom: 14,
+                mapTypeId: 'satellite',
+                tilt: 0,
+                mapTypeControl: true,
+                streetViewControl: false,
+                fullscreenControl: true
+            });
+
+            // Drawing manager
+            drawingManager = new google.maps.drawing.DrawingManager({
+                drawingMode: google.maps.drawing.OverlayType.POLYGON,
+                drawingControl: true,
+                drawingControlOptions: {
+                    position: google.maps.ControlPosition.TOP_CENTER,
+                    drawingModes: ['polygon']
+                },
+                polygonOptions: {
+                    fillColor: '#3b82f6',
+                    fillOpacity: 0.35,
+                    strokeWeight: 3,
+                    strokeColor: '#3b82f6',
+                    clickable: true,
+                    editable: true,
+                    zIndex: 1
+                }
+            });
+
+            drawingManager.setMap(map);
+
+            // Polygon complete event
+            google.maps.event.addListener(drawingManager, 'polygoncomplete', function(polygon) {
+                if (currentPolygon) {
+                    currentPolygon.setMap(null);
+                }
+                currentPolygon = polygon;
+                updateFieldInfo(polygon);
+                document.getElementById('analyze-btn').disabled = false;
+
+                // Listen for edits
+                google.maps.event.addListener(polygon.getPath(), 'set_at', function() {
+                    updateFieldInfo(polygon);
+                });
+                google.maps.event.addListener(polygon.getPath(), 'insert_at', function() {
+                    updateFieldInfo(polygon);
+                });
+            });
+        }
+
+        function updateFieldInfo(polygon) {
+            const path = polygon.getPath();
+            const area = google.maps.geometry.spherical.computeArea(path);
+            const hectares = (area / 10000).toFixed(2);
+            
+            // Get center coordinates
+            const bounds = new google.maps.LatLngBounds();
+            for (let i = 0; i < path.getLength(); i++) {
+                bounds.extend(path.getAt(i));
+            }
+            const center = bounds.getCenter();
+            
+            document.getElementById('field-area').textContent = `${hectares} ha`;
+            document.getElementById('points-count').textContent = `${path.getLength()} nuqta`;
+            document.getElementById('field-center').textContent = `${center.lat().toFixed(6)}, ${center.lng().toFixed(6)}`;
+            
+            // Store data
+            fieldData = {
+                area: parseFloat(hectares),
+                points: path.getLength(),
+                center: { lat: center.lat(), lng: center.lng() }
+            };
+        }
+
+        function getPolygonCenter(path) {
+            const bounds = new google.maps.LatLngBounds();
+            for (let i = 0; i < path.getLength(); i++) {
+                bounds.extend(path.getAt(i));
+            }
+            const center = bounds.getCenter();
+            return { lat: center.lat(), lng: center.lng() };
+        }
+
+        async function startAnalysis() {
+            if (!currentPolygon || !fieldData) {
+                showError('❌ Dala chegarasini belgilang!');
+                return;
+            }
+
+            const analysisDate = document.getElementById('analysis-date-input').value;
+            if (!analysisDate) {
+                showError('❌ Tahlil sanasini tanlang!');
+                return;
+            }
+
+            const errorBox = document.getElementById('error-box');
+            const loadingOverlay = document.getElementById('loading-overlay');
+            const resultsSection = document.getElementById('results-section');
+            const analyzeBtn = document.getElementById('analyze-btn');
+
+            errorBox.style.display = 'none';
+            loadingOverlay.style.display = 'flex';
+            resultsSection.style.display = 'none';
+            analyzeBtn.disabled = true;
+
+            try {
+                const response = await fetch('http://localhost:5000/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        latitude: fieldData.center.lat,
+                        longitude: fieldData.center.lng,
+                        date: analysisDate,
+                        area: fieldData.area
+                    })
+                });
+
+                if (!response.ok) throw new Error('Backend bilan aloqa xatosi');
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResults(data);
+                } else {
+                    throw new Error(data.error || 'Noma\'lum xato');
+                }
+            } catch (error) {
+                showError(`❌ Xato: ${error.message}<br><br>Backend ishga tushganini tekshiring:<br><code>python backend.py</code>`);
+            } finally {
+                loadingOverlay.style.display = 'none';
+                analyzeBtn.disabled = false;
+            }
+        }
+
+        function showError(message) {
+            const errorBox = document.getElementById('error-box');
+            errorBox.innerHTML = message;
+            errorBox.style.display = 'block';
+        }
+
+        function displayResults(data) {
+            const resultsSection = document.getElementById('results-section');
+            resultsSection.style.display = 'block';
+
+            const ir = data.irrigation;
+            const indices = data.indices;
+
+            // Water info (without cost)
+            document.getElementById('water-liters').textContent = ir.water_needed.liters.toLocaleString();
+            document.getElementById('cost-total').textContent = ir.days_until;
+            document.getElementById('next-irrigation').textContent = ir.status === 'optimal' ? 'Kerak emas' : ir.water_needed.mm + ' mm';
+
+            // Main recommendation
+            const badgeClass = ir.status === 'optimal' ? 'badge-ok' : ir.status === 'warning' ? 'badge-warn' : 'badge-crit';
+            document.getElementById('irrigation-recommendation').innerHTML = `
+                <div class="rec-header">
+                    <div class="rec-icon">${ir.icon}</div>
+                    <div>
+                        <div class="rec-title">Sug'orish Tavsiyasi</div>
+                        <span class="rec-badge ${badgeClass}">${ir.title}</span>
+                    </div>
+                </div>
+                <div class="rec-content">
+                    <p><strong>📋 Tavsiya:</strong> ${ir.advice}</p>
+                    <p><strong>⚡ Harakat:</strong> ${ir.action}</p>
+                    <p><strong>💧 Suv miqdori:</strong> ${ir.water_needed.mm} mm (${ir.water_needed.m3} m³)</p>
+                    <p><strong>⏰ Keyingi sug'orish:</strong> ${ir.days_until}</p>
+                    <p><strong>🎯 Ishonch:</strong> ${(ir.confidence * 100).toFixed(0)}%</p>
+                </div>
+            `;
+
+            // Indices
+            const indicesDisplay = document.getElementById('indices-display');
+            indicesDisplay.innerHTML = '';
+            Object.entries(indices).forEach(([key, value]) => {
+                indicesDisplay.innerHTML += `
+                    <div class="index-box">
+                        <div class="index-value">${value.toFixed(3)}</div>
+                        <div class="index-name">${key.toUpperCase()}</div>
+                    </div>
+                `;
+            });
+
+            // Charts
+            createSatelliteImages(data, indices);
+
+            // Secondary info
+            const cr = data.crop_type;
+            const ds = data.disease_detection;
+            const sl = data.soil_analysis;
+            const yd = data.yield_prediction;
+
+            document.getElementById('secondary-info').innerHTML = `
+                <div class="info-panel crop">
+                    <div class="panel-title">${cr.icon} Ekin Turi</div>
+                    <div class="panel-content">
+                        ${cr.has_crop ? `
+                            <p><strong>Ekin:</strong> ${cr.name}</p>
+                            <p><strong>Mavsum:</strong> ${cr.season}</p>
+                            <p><strong>Holat:</strong> ${cr.health_icon} ${cr.health_status}</p>
+                            <p><strong>Suv talabi:</strong> ${cr.water_req}</p>
+                            <p><strong>Aniqlik:</strong> ${(cr.confidence*100).toFixed(0)}%</p>
+                        ` : `
+                            <p><strong>Holat:</strong> ${cr.health_icon} ${cr.health_status}</p>
+                            <p style="color:#fbbf24; margin-top:10px;"><strong>⚠️ Xabar:</strong> ${cr.message}</p>
+                        `}
+                    </div>
+                </div>
+
+                <div class="info-panel disease">
+                    <div class="panel-title">${ds.icon} Kasallik Holati</div>
+                    <div class="panel-content">
+                        <p><strong>Holat:</strong> ${ds.type}</p>
+                        <p><strong>Jiddiylik:</strong> ${ds.severity}</p>
+                        <p><strong>Tavsiya:</strong> ${ds.advice}</p>
+                    </div>
+                </div>
+
+                <div class="info-panel soil">
+                    <div class="panel-title">🧪 Tuproq Tahlili</div>
+                    <div class="panel-content">
+                        <p><strong>Sho'rlanish:</strong> ${sl.salinity.icon} ${sl.salinity.level} (${sl.salinity.ec_estimate})</p>
+                        <p><strong>Namlik:</strong> ${sl.moisture.icon} ${sl.moisture.level} (${sl.moisture.percentage})</p>
+                        <p><strong>pH:</strong> ~${sl.ph_estimate}</p>
+                        <p><strong>Organik modda:</strong> ~${sl.organic_matter}%</p>
+                        <p style="color:#22d3ee; margin-top:10px;"><strong>💡 Tavsiya:</strong> ${sl.salinity.recommendation}</p>
+                    </div>
+                </div>
+
+                <div class="info-panel yield">
+                    <div class="panel-title">${yd.category.icon} ${cr.has_crop ? 'Hosil Prognozi' : 'Potentsial Hosil'}</div>
+                    <div class="panel-content">
+                        ${cr.has_crop ? `
+                            <p><strong>Indeks:</strong> ${yd.yield_index}/10</p>
+                            <p><strong>Daraja:</strong> ${yd.category.level}</p>
+                            <p><strong>Taxmin:</strong> ${yd.total_yield_tons} tonna (${yd.tons_per_hectare} t/ha)</p>
+                            <p><strong>Qiymat:</strong> ~${(yd.estimated_value / 1000000).toFixed(1)} mln so'm</p>
+                        ` : `
+                            <p><strong>Holat:</strong> Ekin yo'q</p>
+                            <p><strong>Potentsial:</strong> Tuproq sog'ligi ${(sl.soil_health_score*100).toFixed(0)}%</p>
+                            <p style="color:#22d3ee; margin-top:10px;"><strong>💡 Tavsiya:</strong> Tuproqni tayyorlash va ekin ekish mumkin. Tuproq tahlilini o'tkazing.</p>
+                        `}
+                    </div>
+                </div>
+            `;
+
+            // Scroll to results
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function createSatelliteImages(data, indices) {
+            const satelliteImagesDiv = document.getElementById('satellite-images');
+            document.getElementById('satellite-date').textContent = data.location.date;
+            
+            // Show loading
+            satelliteImagesDiv.innerHTML = `
+                <div style="grid-column: 1/-1; text-align:center; padding:60px;">
+                    <div class="spinner" style="margin:0 auto 20px;"></div>
+                    <p style="font-size:1.3rem;">Real Sentinel-2 rasmlar yuklanmoqda...</p>
+                </div>
+            `;
+            
+            // Fetch real Sentinel-2 images from backend
+            fetch('http://localhost:5000/api/satellite-images', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    latitude: data.location.latitude,
+                    longitude: data.location.longitude,
+                    date: data.location.date
+                })
+            })
+            .then(response => response.json())
+            .then(imageData => {
+                if (imageData.success) {
+                    displaySentinelImages(imageData.images, indices, imageData);
+                } else {
+                    displayCanvasImages(indices, data.location);
+                }
+            })
+            .catch(error => {
+                console.error('Satellite images error:', error);
+                displayCanvasImages(indices, data.location);
+            });
+        }
+        
+        async function displaySentinelImages(images, indices, imageData) {
+            const satelliteImagesDiv = document.getElementById('satellite-images');
+            
+            // Display actual image date
+            if (imageData.actual_image_date) {
+                document.getElementById('image-acquisition-date').textContent = 
+                    imageData.actual_image_date + (imageData.note ? ' (' + imageData.note + ')' : '');
+            }
+            
+            // Load images from Sentinel Hub
+            const imagePromises = Object.entries(images).map(async ([key, imgData]) => {
+                if (imgData.url === 'fallback' || imgData.type === 'canvas') {
+                    // Use canvas fallback
+                    return { key, imgData, url: generateCanvasImage(key, indices) };
+                }
+                
+                if (imgData.type === 'mapbox') {
+                    // Direct URL
+                    return { key, imgData, url: imgData.url };
+                }
+                
+                // Sentinel Hub - fetch actual image
+                try {
+                    const response = await fetch(imgData.url, {
+                        method: imgData.method || 'POST',
+                        headers: imgData.headers || {},
+                        body: imgData.body || null
+                    });
+                    
+                    if (response.ok) {
+                        const blob = await response.blob();
+                        const url = URL.createObjectURL(blob);
+                        return { key, imgData, url };
+                    } else {
+                        return { key, imgData, url: generateCanvasImage(key, indices) };
+                    }
+                } catch (err) {
+                    console.error(`Error loading ${key}:`, err);
+                    return { key, imgData, url: generateCanvasImage(key, indices) };
+                }
+            });
+            
+            const loadedImages = await Promise.all(imagePromises);
+            
+            // Display images
+            const values = {
+                'true_color': 'Real ko\'rinish',
+                'ndvi': indices.ndvi.toFixed(3),
+                'ndmi': indices.ndmi.toFixed(3),
+                'swir': `${indices.swir1.toFixed(3)}/${indices.swir2.toFixed(3)}`
+            };
+            
+            satelliteImagesDiv.innerHTML = loadedImages.map(({ key, imgData, url }) => `
+                <div class="satellite-item">
+                    <div class="satellite-image">
+                        <img src="${url}" 
+                             alt="${imgData.label}" 
+                             style="width:100%; height:100%; object-fit:cover; border-radius:15px;">
+                    </div>
+                    <div class="satellite-label">${imgData.label}</div>
+                    <div class="satellite-value">${values[key]}</div>
+                    <div class="satellite-desc">${imgData.desc}</div>
+                </div>
+            `).join('');
+        }
+        
+        function displayCanvasImages(indices, location) {
+            const satelliteImagesDiv = document.getElementById('satellite-images');
+            const lat = location.latitude;
+            const lon = location.longitude;
+            const zoom = 14;
+            
+            const images = [
+                {
+                    label: "🌍 True Color (RGB)",
+                    desc: "Dalaning tabiiy ranglarda ko'rinishi",
+                    value: "Real ko'rinish",
+                    url: `https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/${lon},${lat},${zoom},0/512x512@2x?access_token=pk.eyJ1IjoibWFwYm94IiwiYSI6ImNpejY4NXVycTA2emYycXBndHRqcmZ3N3gifQ.rJcFIG214AriISLbB6B5aw`
+                },
+                {
+                    label: "🌿 NDVI (Vegetatsiya)",
+                    desc: "O'simlik faolligi va biomassa",
+                    value: indices.ndvi.toFixed(3),
+                    url: generateCanvasImage('ndvi', indices)
+                },
+                {
+                    label: "💧 NDMI (Namlik)",
+                    desc: "O'simlik va tuproq namligi",
+                    value: indices.ndmi.toFixed(3),
+                    url: generateCanvasImage('ndmi', indices)
+                },
+                {
+                    label: "🔴 SWIR Composite",
+                    desc: "Tuproq va stress tahlili",
+                    value: `${indices.swir1.toFixed(3)}/${indices.swir2.toFixed(3)}`,
+                    url: generateCanvasImage('swir', indices)
+                }
+            ];
+            
+            satelliteImagesDiv.innerHTML = images.map(img => `
+                <div class="satellite-item">
+                    <div class="satellite-image">
+                        <img src="${img.url}" alt="${img.label}" style="width:100%; height:100%; border-radius:15px;">
+                    </div>
+                    <div class="satellite-label">${img.label}</div>
+                    <div class="satellite-value">${img.value}</div>
+                    <div class="satellite-desc">${img.desc}</div>
+                </div>
+            `).join('');
+        }
+        
+        function generateCanvasImage(type, indices) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            
+            let color1, color2, value;
+            
+            if (type === 'ndvi') {
+                value = indices.ndvi;
+                if (value < 0.2) { color1 = '#7f1d1d'; color2 = '#991b1b'; }
+                else if (value < 0.4) { color1 = '#ca8a04'; color2 = '#eab308'; }
+                else if (value < 0.6) { color1 = '#65a30d'; color2 = '#84cc16'; }
+                else { color1 = '#15803d'; color2 = '#22c55e'; }
+            } else if (type === 'ndmi') {
+                value = indices.ndmi;
+                if (value < 0.2) { color1 = '#78350f'; color2 = '#92400e'; }
+                else if (value < 0.4) { color1 = '#0e7490'; color2 = '#06b6d4'; }
+                else { color1 = '#1e40af'; color2 = '#3b82f6'; }
+            } else if (type === 'swir') {
+                value = indices.swir1;
+                color1 = '#7e22ce'; color2 = '#c084fc';
+            }
+            
+            const gradient = ctx.createLinearGradient(0, 0, 512, 512);
+            gradient.addColorStop(0, color1);
+            gradient.addColorStop(1, color2);
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 512, 512);
+            
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.font = 'bold 72px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(value.toFixed(3), 256, 280);
+            
+            return canvas.toDataURL();
+        }
+        
+        function getImageColor(value, type) {
+            if (type === 'rgb') {
+                // True color - realistic gradient
+                return 'linear-gradient(135deg, #2d5016, #4a7c23, #6b9e3f)';
+            } else if (type === 'ndvi') {
+                // NDVI color scale: red (low) -> yellow -> green (high)
+                if (value < 0.2) return 'linear-gradient(135deg, #7f1d1d, #991b1b)'; // Brown/Red
+                if (value < 0.4) return 'linear-gradient(135deg, #ca8a04, #eab308)'; // Yellow
+                if (value < 0.6) return 'linear-gradient(135deg, #65a30d, #84cc16)'; // Light green
+                return 'linear-gradient(135deg, #15803d, #22c55e)'; // Dark green
+            } else if (type === 'ndmi') {
+                // NDMI color scale: brown (dry) -> blue (wet)
+                if (value < 0.2) return 'linear-gradient(135deg, #78350f, #92400e)'; // Brown
+                if (value < 0.4) return 'linear-gradient(135deg, #0e7490, #06b6d4)'; // Cyan
+                return 'linear-gradient(135deg, #1e40af, #3b82f6)'; // Blue
+            } else if (type === 'swir') {
+                // SWIR - thermal/moisture scale
+                return 'linear-gradient(135deg, #7e22ce, #a855f7, #c084fc)'; // Purple
+            }
+        }
+
+        function createRadarChart(indices) {
+            const canvas = document.getElementById('radar-chart');
+            const ctx = canvas.getContext('2d');
+            
+            // Destroy existing chart if exists
+            if (window.radarChartInstance) {
+                window.radarChartInstance.destroy();
+            }
+            
+            window.radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['NDVI', 'NDMI', 'NDWI', 'NDRE', 'SWIR1', 'SWIR2'],
+                    datasets: [{
+                        label: 'Hozirgi Qiymatlar',
+                        data: [
+                            indices.ndvi * 10,
+                            indices.ndmi * 10,
+                            indices.ndwi * 10,
+                            indices.ndre * 10,
+                            indices.swir1 * 10,
+                            indices.swir2 * 10
+                        ],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59,130,246,0.2)',
+                        pointBackgroundColor: '#3b82f6',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#3b82f6',
+                        borderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            labels: { color: 'white', font: { size: 14 }, padding: 15 }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 10,
+                            ticks: {
+                                color: 'white',
+                                backdropColor: 'transparent',
+                                font: { size: 11 }
+                            },
+                            grid: { color: 'rgba(255,255,255,0.15)' },
+                            pointLabels: {
+                                color: 'white',
+                                font: { size: 13, weight: 'bold' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Set current date
+        document.getElementById('analysis-date-input').valueAsDate = new Date();
+    </script>
+
+    <!-- Google Maps API with your key -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAaeGolmXUOmuGdIvxNf9d3upRmgJ7tf3o&libraries=drawing,geometry&callback=initMap" async defer></script>
+</body>
+</html>
